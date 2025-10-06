@@ -24,9 +24,14 @@ def weather():
 
     try:
         res = requests.get(url)
-        return jsonify(res.json())
+        data = res.json()
+        # Check OpenWeatherMap response
+        if res.status_code != 200 or data.get("cod") != 200:
+            return jsonify({"error": data.get("message", "Weather not found")}), 404
+        return jsonify(data)
     except Exception as e:
         return jsonify({"error": str(e)}), 500
+
 
 if __name__ == "__main__":
     app.run(debug=True, port=8080)
